@@ -58,11 +58,11 @@ tree AS (
 SELECT t.merchant_id,
        t.root_merchant_id,
        t.depth,
-       round(o.own_net, 2) AS own_net_usd,
-       round(o.own_net + COALESCE(SUM(o2.own_net) FILTER (WHERE t2.merchant_id <> t.merchant_id), 0), 2)
+       round(COALESCE(o.own_net,0), 2) AS own_net_usd,
+       round(COALESCE(o.own_net,0) + COALESCE(SUM(o2.own_net) FILTER (WHERE t2.merchant_id <> t.merchant_id), 0), 2)
          AS subtree_net_usd
 FROM tree t
-JOIN own_net o ON o.merchant_id = t.merchant_id
+LEFT JOIN own_net o ON o.merchant_id = t.merchant_id
 LEFT JOIN tree t2 ON t.merchant_id = ANY(t2.path)
 LEFT JOIN own_net o2 ON o2.merchant_id = t2.merchant_id
 GROUP BY t.merchant_id, t.root_merchant_id, t.depth, o.own_net
