@@ -18,7 +18,7 @@ WITH months(ms, month_end) AS (
 ),
 -- Per-account monthly signed sums (business_date is already Asia/Tashkent).
 monthly_sums AS (
-  SELECT account_id, date_trunc('month', business_date)::date AS ms,
+  SELECT account_id, GREATEST(date_trunc('month', business_date)::date, DATE '2025-01-01') AS ms,
          SUM(signed_amount) AS amt
   FROM work.clean_transactions
   GROUP BY 1, 2
